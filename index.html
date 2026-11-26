@@ -1,1 +1,2028 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>فصل ثالث ثانوي مدارس شموع الامل الاهلية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-ar: 'Cairo', sans-serif;
+      --font-en: 'Inter', sans-serif;
+    }
 
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #dbeafe;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    body.lang-ar {
+      font-family: var(--font-ar);
+    }
+
+    body.lang-en {
+      font-family: var(--font-en);
+    }
+
+    #scene-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+
+    #scene-container:active {
+      cursor: grabbing;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Bright, comfortable frosted glass panels placed along edges */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+      color: #0f172a;
+    }
+
+    .ctrl-btn {
+      background: rgba(248, 250, 252, 0.94);
+      border: 1px solid rgba(15, 23, 42, 0.16);
+      color: #0f172a;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .ctrl-btn:hover:not(:disabled) {
+      background: #ffffff;
+      border-color: #0284c7;
+      box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18);
+    }
+
+    .ctrl-btn:active:not(:disabled),
+    .ctrl-btn.is-active {
+      transform: scale(0.95);
+      background: #0284c7;
+      border-color: #0369a1;
+      color: #ffffff;
+    }
+
+    .ctrl-btn:disabled,
+    .ctrl-btn.is-disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .view-btn.active-view {
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      border-color: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(15, 23, 42, 0.25);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="lang-ar text-slate-900">
+  <!-- Fullscreen 3D Canvas Container -->
+  <div id="scene-container" aria-label="3D Classroom Walkthrough Viewport"></div>
+
+  <!-- Compact Top Header Along Edges -->
+  <header class="fixed top-2 left-2 right-2 z-20 flex flex-wrap items-start justify-between gap-1.5 pointer-events-none">
+    <!-- School Title & Developer Credit -->
+    <div class="glass-panel rounded-2xl px-3 py-1.5 flex items-center gap-2 pointer-events-auto max-w-full sm:max-w-[52vw]">
+      <div class="w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)] shrink-0"></div>
+      <div class="min-w-0 leading-tight">
+        <h1 id="ui-title" class="text-xs sm:text-sm font-bold text-slate-900 truncate">
+          فصل ثالث ثانوي مدارس شموع الامل الاهلية
+        </h1>
+        <p id="ui-credit" class="text-[11px] text-sky-800 font-semibold truncate">
+          تصميم وتطوير الاستاذ / عمر حسان عبره
+        </p>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-wrap items-center gap-1 pointer-events-auto">
+      <button
+        id="btn-ai-chat"
+        type="button"
+        class="ctrl-btn rounded-xl px-2.5 py-1.5 text-[11px] font-bold flex items-center gap-1 text-sky-900 border-sky-600/30"
+        aria-label="Open AI Tutor Chat"
+      >
+        <span>💬</span>
+        <span id="ui-ai-btn">دردشة مع الذكاء المدرس عمر حسان عبره</span>
+      </button>
+
+      <button
+        id="btn-voice-toggle"
+        type="button"
+        class="ctrl-btn rounded-xl px-2 py-1.5 text-[11px] font-semibold flex items-center gap-1 text-emerald-900 border-emerald-600/30"
+        aria-label="Toggle Voice Narration"
+      >
+        <span id="voice-icon">🔊</span>
+        <span id="ui-voice-label">الصوت مفعل</span>
+      </button>
+
+      <button
+        id="btn-lang-toggle"
+        type="button"
+        class="ctrl-btn rounded-xl px-2 py-1.5 text-[11px] font-semibold flex items-center gap-1"
+        aria-label="Toggle Language"
+      >
+        <span>🌐</span>
+        <span id="ui-lang-label">English</span>
+      </button>
+
+      <button
+        id="btn-hud-collapse"
+        type="button"
+        class="ctrl-btn rounded-xl px-2 py-1.5 text-[11px] font-semibold"
+        aria-label="Toggle Navigation Pads"
+      >
+        <span id="ui-hud-toggle">إخفاء الأزرار</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Quick Viewpoints & Camera-Only Sit/Stand Strip -->
+  <section
+    aria-label="Quick Camera Viewpoints and Sit Stand Action"
+    class="fixed top-15 sm:top-13 left-2 right-2 z-20 flex justify-center pointer-events-none"
+  >
+    <div class="glass-panel rounded-xl p-1 flex items-center gap-1 overflow-x-auto no-scrollbar max-w-full pointer-events-auto">
+      <button type="button" data-view="entrance" class="view-btn ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold whitespace-nowrap active-view">
+        <span id="ui-view-entrance">المدخل</span>
+      </button>
+      <button type="button" data-view="center" class="view-btn ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold whitespace-nowrap">
+        <span id="ui-view-center">وسط الفصل</span>
+      </button>
+      <button type="button" data-view="board" class="view-btn ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold whitespace-nowrap">
+        <span id="ui-view-board">قرب السبورة</span>
+      </button>
+      <button type="button" data-view="horseshoe" class="view-btn ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold whitespace-nowrap">
+        <span id="ui-view-horseshoe">الجدار المقوس والجدول</span>
+      </button>
+
+      <button
+        id="btn-sit-stand"
+        type="button"
+        class="ctrl-btn rounded-lg px-2.5 py-1 text-[11px] font-bold whitespace-nowrap text-amber-900 border-amber-600/40 flex items-center gap-1"
+      >
+        <span>🪑</span>
+        <span id="ui-btn-sitstand">جلوس على الكرسي</span>
+      </button>
+
+      <button type="button" id="btn-reset-view" class="ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold whitespace-nowrap">
+        <span id="ui-reset-view">إعادة الضبط</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Compact Seat Proximity Indicator -->
+  <div
+    id="status-banner"
+    class="fixed top-24 sm:top-22 left-1/2 -translate-x-1/2 z-20 glass-panel rounded-full px-3 py-0.5 text-[11px] font-medium text-slate-800 pointer-events-none whitespace-nowrap max-w-[92vw] truncate"
+  >
+    <span id="ui-status-text">واقـف • اقترب من أي مقعد للجلوس أو اضغط زر الجلوس (C)</span>
+  </div>
+
+  <!-- AI Tutor Chat Drawer: الذكاء المدرس عمر حسان عبره -->
+  <aside
+    id="ai-chat-drawer"
+    class="hidden fixed top-15 bottom-20 left-2 right-2 sm:left-2.5 sm:right-auto sm:w-96 z-30 glass-panel rounded-2xl flex flex-col overflow-hidden"
+    aria-label="دردشة مع الذكاء المدرس عمر حسان عبره"
+  >
+    <div class="px-3.5 py-2.5 bg-sky-50 border-b border-slate-900/10 flex items-center justify-between gap-2">
+      <div class="min-w-0">
+        <h2 id="ui-chat-title" class="text-xs sm:text-sm font-bold text-sky-900 truncate">
+          دردشة مع الذكاء المدرس عمر حسان عبره
+        </h2>
+        <p id="ui-chat-sub" class="text-[10px] text-slate-600 truncate">
+          المدرس عمر حسان عبره • ثالث ثانوي • نبرة رجل جادة وحازمة
+        </p>
+      </div>
+      <div class="flex items-center gap-1">
+        <button
+          id="btn-speak-last"
+          type="button"
+          class="ctrl-btn rounded-lg px-2 py-1 text-[11px] font-semibold text-emerald-800"
+          title="قراءة آخر رد صوتياً"
+        >
+          🔊 <span id="ui-speak-last">اسمع</span>
+        </button>
+        <button
+          id="btn-close-chat"
+          type="button"
+          class="ctrl-btn rounded-lg px-2 py-1 text-xs font-bold text-slate-700"
+          aria-label="Close Chat"
+        >
+          ✕
+        </button>
+      </div>
+    </div>
+
+    <div id="chat-messages" class="chat-scroll flex-1 p-3 space-y-2.5 overflow-y-auto text-xs leading-relaxed bg-white/60"></div>
+
+    <div class="px-3 py-1.5 bg-slate-100/90 border-t border-slate-900/10 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+      <button type="button" data-prompt="اشرح لي تركيب الخلية والانقسام الخلوي باختصار ووضوح لطلاب ثالث ثانوي" class="quick-q ctrl-btn rounded-lg px-2 py-1 text-[10px] whitespace-nowrap">
+        <span id="ui-qq-1">شرح درس السبورة</span>
+      </button>
+      <button type="button" data-prompt="اعطني ملخصاً سريعاً لقوانين الحركة والفيزياء للصف الثالث الثانوي" class="quick-q ctrl-btn rounded-lg px-2 py-1 text-[10px] whitespace-nowrap">
+        <span id="ui-qq-2">ملخص فيزياء</span>
+      </button>
+      <button type="button" data-prompt="كيف أستعد بذكاء لاختبارات ثالث ثانوي في مدارس شموع الأمل الأهلية؟" class="quick-q ctrl-btn rounded-lg px-2 py-1 text-[10px] whitespace-nowrap">
+        <span id="ui-qq-3">نصيحة مذاكرة</span>
+      </button>
+    </div>
+
+    <form id="chat-form" class="p-2.5 bg-white/95 border-t border-slate-900/10 flex items-center gap-1.5">
+      <input
+        id="chat-input"
+        type="text"
+        autocomplete="off"
+        class="flex-1 bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-sky-600"
+        placeholder="اكتب سؤالك للأستاذ عمر حسان عبره..."
+      />
+      <button
+        id="btn-send-chat"
+        type="submit"
+        class="ctrl-btn rounded-xl px-3 py-2 text-xs font-bold bg-sky-600 text-white border-sky-700 hover:bg-sky-700 hover:text-white"
+      >
+        <span id="ui-send-btn">إرسال</span>
+      </button>
+    </form>
+  </aside>
+
+  <!-- Compact Corner Navigation Controls -->
+  <footer id="nav-footer" class="fixed bottom-2 left-2 right-2 z-20 flex items-end justify-between gap-2 pointer-events-none">
+    <!-- Movement Pad (Disabled when seated) -->
+    <div id="move-pad-panel" class="glass-panel rounded-xl p-1.5 pointer-events-auto flex flex-col items-center gap-1 transition-opacity">
+      <span id="ui-move-group" class="text-[10px] font-bold text-sky-900">الحركة</span>
+      <div class="grid grid-cols-3 gap-1">
+        <div></div>
+        <button type="button" data-hold="forward" data-move-btn="true" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Move Forward">
+          <span>▲</span>
+          <span id="ui-btn-forward" class="text-[9px]">أمام</span>
+        </button>
+        <div></div>
+
+        <button type="button" data-hold="left" data-move-btn="true" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Strafe Left">
+          <span>◀</span>
+          <span id="ui-btn-left" class="text-[9px]">يسار</span>
+        </button>
+        <button type="button" data-hold="backward" data-move-btn="true" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Move Backward">
+          <span>▼</span>
+          <span id="ui-btn-backward" class="text-[9px]">خلف</span>
+        </button>
+        <button type="button" data-hold="right" data-move-btn="true" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Strafe Right">
+          <span>▶</span>
+          <span id="ui-btn-right" class="text-[9px]">يمين</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Camera Look Pad (Always active even when seated) -->
+    <div id="look-pad-panel" class="glass-panel rounded-xl p-1.5 pointer-events-auto flex flex-col items-center gap-1">
+      <span id="ui-look-group" class="text-[10px] font-bold text-amber-900">النظر</span>
+      <div class="grid grid-cols-3 gap-1">
+        <div></div>
+        <button type="button" data-hold="lookup" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Look Up">
+          <span>↑</span>
+          <span id="ui-btn-lookup" class="text-[9px]">أعلى</span>
+        </button>
+        <div></div>
+
+        <button type="button" data-hold="turnleft" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Turn Left">
+          <span>↺</span>
+          <span id="ui-btn-turnleft" class="text-[9px]">لف يسار</span>
+        </button>
+        <button type="button" data-hold="lookdown" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Look Down">
+          <span>↓</span>
+          <span id="ui-btn-lookdown" class="text-[9px]">أسفل</span>
+        </button>
+        <button type="button" data-hold="turnright" class="hold-btn ctrl-btn w-10 h-9 sm:w-11 sm:h-10 rounded-lg flex flex-col items-center justify-center text-[11px] font-bold" aria-label="Turn Right">
+          <span>↻</span>
+          <span id="ui-btn-turnright" class="text-[9px]">لف يمين</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. LOCALIZATION DICTIONARY (ARABIC / ENGLISH)
+      // =========================================================================
+      const I18N = {
+        ar: {
+          dir: 'rtl',
+          langClass: 'lang-ar',
+          pageTitle: 'فصل ثالث ثانوي مدارس شموع الامل الاهلية',
+          title: 'فصل ثالث ثانوي مدارس شموع الامل الاهلية',
+          credit: 'تصميم وتطوير الاستاذ / عمر حسان عبره',
+          aiBtn: 'دردشة مع الذكاء المدرس عمر حسان عبره',
+          voiceOn: 'الصوت مفعل',
+          voiceOff: 'الصوت مكتوم',
+          langToggle: 'English',
+          hideHud: 'إخفاء الأزرار',
+          showHud: 'إظهار الأزرار',
+          viewEntrance: 'المدخل',
+          viewCenter: 'وسط الفصل',
+          viewBoard: 'قرب السبورة',
+          viewHorseshoe: 'الجدار المقوس والجدول',
+          sitAction: 'جلوس على الكرسي',
+          standAction: 'قيام من الكرسي',
+          resetView: 'إعادة الضبط',
+          moveGroup: 'الحركة',
+          moveGroupSeated: 'الحركة (متوقفة أثناء الجلوس)',
+          lookGroup: 'النظر',
+          forward: 'أمام',
+          backward: 'خلف',
+          left: 'يسار',
+          right: 'يمين',
+          turnLeft: 'لف يسار',
+          turnRight: 'لف يمين',
+          lookUp: 'أعلى',
+          lookDown: 'أسفل',
+          chatTitle: 'دردشة مع الذكاء المدرس عمر حسان عبره',
+          chatSub: 'المدرس عمر حسان عبره • ثالث ثانوي • نبرة رجل جادة وحازمة',
+          speakLast: 'اسمع',
+          qq1: 'شرح درس السبورة',
+          qq2: 'ملخص فيزياء',
+          qq3: 'نصيحة مذاكرة',
+          chatPlaceholder: 'اكتب سؤالك للأستاذ عمر حسان عبره...',
+          sendBtn: 'إرسال',
+          nearSeatMsg: 'قريب من مقعد • اضغط جلوس على الكرسي للجلوس في مكانك',
+          standingMsg: 'واقـف • اسحب للنظر أو تحرك بحرية داخل الفصل',
+          sittingMsg: 'جالس على المقعد • الحركة متوقفة والنظر متاح • اضغط قيام للوقوف',
+          welcomeSpoken: 'أهلاً وسهلاً بكم طلاب فصل ثالث ثانوي في مدارس شموع الأمل الأهلية. أنا الأستاذ عمر حسان عبره، يسعدني وجودكم هنا في الفصل الدراسي، تفضلوا بالتجول وطرح أسئلتكم.',
+          welcomeChat: 'أهلاً وسهلاً بكم يا أبطال فصل ثالث ثانوي في مدارس شموع الأمل الأهلية. أنا الأستاذ عمر حسان عبره، اسألوني في الفيزياء أو العلوم أو خطة المذاكرة وسأجيبكم بكل وضوح.'
+        },
+        en: {
+          dir: 'ltr',
+          langClass: 'lang-en',
+          pageTitle: '3rd Secondary Class - Shumou Al-Amal Private Schools',
+          title: '3rd Secondary Class - Shumou Al-Amal Private Schools',
+          credit: 'Designed & Developed by Prof. Omar Hassan Abroh',
+          aiBtn: 'Chat with AI Teacher Omar Hassan Abroh',
+          voiceOn: 'Voice On',
+          voiceOff: 'Voice Muted',
+          langToggle: 'العربية',
+          hideHud: 'Hide Pads',
+          showHud: 'Show Pads',
+          viewEntrance: 'Entrance',
+          viewCenter: 'Center',
+          viewBoard: 'Near Board',
+          viewHorseshoe: 'Horseshoe & Schedule',
+          sitAction: 'Sit on Chair',
+          standAction: 'Stand Up',
+          resetView: 'Reset',
+          moveGroup: 'Move',
+          moveGroupSeated: 'Move (Locked while seated)',
+          lookGroup: 'Look',
+          forward: 'Fwd',
+          backward: 'Back',
+          left: 'Left',
+          right: 'Right',
+          turnLeft: 'Turn L',
+          turnRight: 'Turn R',
+          lookUp: 'Up',
+          lookDown: 'Down',
+          chatTitle: 'AI Teacher Omar Hassan Abroh',
+          chatSub: 'Teacher Omar Hassan Abroh • 3rd Secondary • Serious Firm Male Voice',
+          speakLast: 'Speak',
+          qq1: 'Board Lesson',
+          qq2: 'Physics Summary',
+          qq3: 'Study Tip',
+          chatPlaceholder: 'Ask Teacher Omar Hassan Abroh...',
+          sendBtn: 'Send',
+          nearSeatMsg: 'Near a bench • Press Sit on Chair to sit down',
+          standingMsg: 'Standing • Drag to look or walk around the classroom',
+          sittingMsg: 'Seated • Movement locked, looking enabled • Press Stand Up to rise',
+          welcomeSpoken: 'Welcome students of third secondary at Shumou Al-Amal Private Schools. I am Teacher Omar Hassan Abroh, glad to welcome you to the classroom.',
+          welcomeChat: 'Welcome students of 3rd secondary at Shumou Al-Amal Private Schools. I am Teacher Omar Hassan Abroh, ask me any physics or science question.'
+        }
+      };
+
+      let currentLang = 'ar';
+      let hudHidden = false;
+      let isSeated = false;
+      let voiceEnabled = true;
+      let lastAssistantReply = '';
+      let welcomeSpokenOnce = false;
+
+      function updateMovementControlsUI() {
+        const dict = I18N[currentLang];
+        const moveGroupEl = document.getElementById('ui-move-group');
+        const movePanelEl = document.getElementById('move-pad-panel');
+        if (moveGroupEl) {
+          moveGroupEl.textContent = isSeated ? dict.moveGroupSeated : dict.moveGroup;
+        }
+        if (movePanelEl) {
+          movePanelEl.style.opacity = isSeated ? '0.48' : '1';
+        }
+        document.querySelectorAll('[data-move-btn="true"]').forEach((btn) => {
+          btn.disabled = isSeated;
+          btn.classList.toggle('is-disabled', isSeated);
+          if (isSeated) btn.classList.remove('is-active');
+        });
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang === 'en' ? 'en' : 'ar';
+        const dict = I18N[currentLang];
+        document.documentElement.lang = currentLang;
+        document.documentElement.dir = dict.dir;
+        document.body.className = `${dict.langClass} text-slate-900`;
+        document.title = dict.pageTitle;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+
+        setText('ui-title', dict.title);
+        setText('ui-credit', dict.credit);
+        setText('ui-ai-btn', dict.aiBtn);
+        setText('ui-voice-label', voiceEnabled ? dict.voiceOn : dict.voiceOff);
+        setText('ui-lang-label', dict.langToggle);
+        setText('ui-hud-toggle', hudHidden ? dict.showHud : dict.hideHud);
+        setText('ui-view-entrance', dict.viewEntrance);
+        setText('ui-view-center', dict.viewCenter);
+        setText('ui-view-board', dict.viewBoard);
+        setText('ui-view-horseshoe', dict.viewHorseshoe);
+        setText('ui-btn-sitstand', isSeated ? dict.standAction : dict.sitAction);
+        setText('ui-reset-view', dict.resetView);
+        setText('ui-look-group', dict.lookGroup);
+        setText('ui-btn-forward', dict.forward);
+        setText('ui-btn-backward', dict.backward);
+        setText('ui-btn-left', dict.left);
+        setText('ui-btn-right', dict.right);
+        setText('ui-btn-turnleft', dict.turnLeft);
+        setText('ui-btn-turnright', dict.turnRight);
+        setText('ui-btn-lookup', dict.lookUp);
+        setText('ui-btn-lookdown', dict.lookDown);
+        setText('ui-chat-title', dict.chatTitle);
+        setText('ui-chat-sub', dict.chatSub);
+        setText('ui-speak-last', dict.speakLast);
+        setText('ui-qq-1', dict.qq1);
+        setText('ui-qq-2', dict.qq2);
+        setText('ui-qq-3', dict.qq3);
+        setText('ui-send-btn', dict.sendBtn);
+
+        const voiceIcon = document.getElementById('voice-icon');
+        if (voiceIcon) voiceIcon.textContent = voiceEnabled ? '🔊' : '🔇';
+
+        const chatInput = document.getElementById('chat-input');
+        if (chatInput) chatInput.placeholder = dict.chatPlaceholder;
+
+        updateMovementControlsUI();
+        updateSeatProximityBanner();
+      }
+
+      // =========================================================================
+      // 2. SERIOUS FIRM MASCULINE SPEECH SYNTHESIS (NO FEMALE OR SOFT TONES)
+      // =========================================================================
+      function sanitizeSpeechText(rawText) {
+        if (!rawText || typeof rawText !== 'string') return '';
+        return rawText
+          .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+          .replace(/[*_#`~•·▪▸▹►]+/g, ' ')
+          .replace(/[|\/\\-–—_=+<>(){}\[\]"“”«»؛:]+/g, ' ، ')
+          .replace(/(\s*،\s*){2,}/g, ' ، ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function pickStrictMaleVoice(preferArabic = true) {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        if (!voices.length) return null;
+
+        const maleHints = [
+          'male', 'man', 'masculine', 'naayf', 'naif', 'tarik', 'tariq',
+          'hamed', 'majed', 'maged', 'karim', 'zaid', 'omar', 'rami',
+          'faisal', 'ali', 'hassan', 'bassel', 'adel', 'youssef', 'mohamed',
+          'david', 'mark', 'daniel', 'arthur', 'george', 'james', 'thomas',
+          'guy', 'christopher', 'eric', 'roger', 'steffan'
+        ];
+
+        const femaleHints = [
+          'female', 'woman', 'feminine', 'girl', 'laila', 'layla', 'salma',
+          'sara', 'sarah', 'hoda', 'fatima', 'noor', 'nour', 'zeina', 'zira',
+          'maryam', 'mariam', 'rana', 'amina', 'amira', 'mona', 'dina', 'hala',
+          'samantha', 'victoria', 'hazel', 'aria', 'jenny', 'zira', 'susan',
+          'karen', 'moira', 'tessa', 'fiona', 'veena', 'lekha', 'helena', 'katja',
+          'google العربية', 'microsoft hoda', 'microsoft salma', 'microsoft zira'
+        ];
+
+        const isFemale = (v) => {
+          const n = (v.name || '').toLowerCase();
+          return femaleHints.some((h) => n.includes(h));
+        };
+
+        const nonFemaleVoices = voices.filter((v) => !isFemale(v));
+        const pool = nonFemaleVoices.length > 0 ? nonFemaleVoices : voices;
+
+        const scoreVoice = (v) => {
+          const nameL = (v.name || '').toLowerCase();
+          const langL = (v.lang || '').toLowerCase();
+          let score = 0;
+
+          const isAr = langL.startsWith('ar');
+          if (preferArabic) {
+            if (isAr) score += 80;
+            else if (langL.startsWith('en')) score += 10;
+          } else {
+            if (langL.startsWith('en')) score += 80;
+            else if (isAr) score += 10;
+          }
+
+          if (maleHints.some((h) => nameL.includes(h))) score += 70;
+          if (isFemale(v)) score -= 200;
+          if (v.localService) score += 12;
+          return score;
+        };
+
+        const sorted = [...pool].sort((a, b) => scoreVoice(b) - scoreVoice(a));
+        return sorted[0] || null;
+      }
+
+      function speakTeacherText(text, force = false) {
+        if (!('speechSynthesis' in window)) return;
+        if (!voiceEnabled && !force) return;
+
+        const cleaned = sanitizeSpeechText(text);
+        if (!cleaned) return;
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleaned);
+          const isArContent = /[؀-ۿ]/.test(cleaned);
+          utter.lang = isArContent ? 'ar-SA' : 'en-US';
+
+          const chosenVoice = pickStrictMaleVoice(isArContent);
+          if (chosenVoice) {
+            utter.voice = chosenVoice;
+            if (chosenVoice.lang) utter.lang = chosenVoice.lang;
+          }
+
+          // Deep, serious, firm masculine vocal register (even if OS only has neutral/default Arabic TTS)
+          utter.pitch = 0.62;
+          utter.rate = 0.96;
+          utter.volume = 1.0;
+
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          console.warn('Speech synthesis fallback:', err);
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = () => {
+          pickStrictMaleVoice(currentLang === 'ar');
+        };
+      }
+
+      // =========================================================================
+      // 3. AI TUTOR CHAT VIA POLLINATIONS AI (https://text.pollinations.ai/)
+      // =========================================================================
+      const chatMessagesEl = document.getElementById('chat-messages');
+
+      function appendChatBubble(sender, text, isAssistant = false) {
+        if (!chatMessagesEl) return;
+        const wrap = document.createElement('div');
+        wrap.className = isAssistant
+          ? 'bg-white border border-sky-200 rounded-xl p-2.5 text-slate-900 shadow-sm'
+          : 'bg-sky-600 border border-sky-700 rounded-xl p-2.5 text-white ms-6 shadow-sm';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-center justify-between gap-2 mb-1';
+
+        const nameSpan = document.createElement('span');
+        nameSpan.className = isAssistant
+          ? 'text-[10px] font-bold text-sky-800'
+          : 'text-[10px] font-bold text-sky-100';
+        nameSpan.textContent = sender;
+        header.appendChild(nameSpan);
+
+        if (isAssistant) {
+          const listenBtn = document.createElement('button');
+          listenBtn.type = 'button';
+          listenBtn.className = 'text-[10px] font-semibold text-emerald-700 hover:underline';
+          listenBtn.textContent = currentLang === 'ar' ? '🔊 استماع' : '🔊 Listen';
+          listenBtn.addEventListener('click', () => speakTeacherText(text, true));
+          header.appendChild(listenBtn);
+        }
+
+        const bodyP = document.createElement('p');
+        bodyP.className = 'whitespace-pre-line break-words text-xs';
+        bodyP.textContent = text;
+
+        wrap.appendChild(header);
+        wrap.appendChild(bodyP);
+        chatMessagesEl.appendChild(wrap);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+      }
+
+      async function askPollinationsTeacher(userQuestion) {
+        const cleanQuestion = userQuestion.trim();
+        if (!cleanQuestion) return;
+
+        const userLabel = currentLang === 'ar' ? 'أنت' : 'You';
+        const teacherLabel = currentLang === 'ar'
+          ? 'المدرس عمر حسان عبره'
+          : 'Teacher Omar Hassan Abroh';
+
+        appendChatBubble(userLabel, cleanQuestion, false);
+
+        const thinkingEl = document.createElement('div');
+        thinkingEl.className = 'text-[11px] text-sky-800 italic px-2';
+        thinkingEl.textContent = currentLang === 'ar'
+          ? 'الأستاذ عمر حسان عبره يكتب الإجابة...'
+          : 'Teacher Omar Hassan Abroh is thinking...';
+        chatMessagesEl.appendChild(thinkingEl);
+        chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+
+        const teacherPrompt =
+          'أنت الأستاذ عمر حسان عبره، مدرس متميز لطلاب الصف الثالث الثانوي في مدارس شموع الأمل الأهلية. ' +
+          'أجب بلغة عربية واضحة وحازمة ومباشرة دون استخدام رموز أو شرطات أو جداول أو علامات تنسيق معقدة. ' +
+          'سؤال الطالب: ' + cleanQuestion;
+
+        const endpoint = `https://text.pollinations.ai/${encodeURIComponent(teacherPrompt)}?model=openai`;
+
+        let replyText = '';
+        try {
+          const res = await fetch(endpoint, { method: 'GET' });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const rawBody = (await res.text()).trim();
+          replyText = rawBody || (currentLang === 'ar'
+            ? 'أهلاً بك يا طالب ثالث ثانوي، أعد صياغة سؤالك وسأوضح لك الفكرة بدقة.'
+            : 'Welcome 3rd secondary student, please ask your question again clearly.');
+        } catch (err) {
+          console.warn('Pollinations GET fallback:', err);
+          replyText = currentLang === 'ar'
+            ? `أهلاً بك يا بني في فصل ثالث ثانوي بمدارس شموع الأمل الأهلية. بخصوص سؤالك عن ${sanitizeSpeechText(cleanQuestion)}، ركز على القانون الأساسي ثم طبق عليه بمثال عملي مباشر، وأنا معك لأي استفسار إضافي.`
+            : `Welcome to 3rd secondary at Shumou Al-Amal Private Schools. Regarding ${cleanQuestion}, break the concept into its main rule and a clear example.`;
+        }
+
+        if (thinkingEl.parentNode) {
+          thinkingEl.parentNode.removeChild(thinkingEl);
+        }
+
+        lastAssistantReply = replyText;
+        appendChatBubble(teacherLabel, replyText, true);
+        speakTeacherText(replyText, false);
+      }
+
+      // =========================================================================
+      // 4. PROCEDURAL TEXTURES
+      // =========================================================================
+      function createWallTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#8d9fb0');
+        grad.addColorStop(0.55, '#8295a7');
+        grad.addColorStop(1, '#75889a');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < 600; i++) {
+          const x = Math.random() * canvas.width;
+          const y = Math.random() * canvas.height;
+          const r = 12 + Math.random() * 55;
+          const light = Math.random() > 0.5;
+          ctx.fillStyle = light
+            ? `rgba(220, 232, 242, ${0.015 + Math.random() * 0.03})`
+            : `rgba(45, 58, 72, ${0.015 + Math.random() * 0.035})`;
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(2, 1);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createFloorTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 1024;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#d6cfc2';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const tiles = 4;
+        const step = canvas.width / tiles;
+
+        for (let ty = 0; ty < tiles; ty++) {
+          for (let tx = 0; tx < tiles; tx++) {
+            const x0 = tx * step;
+            const y0 = ty * step;
+
+            const shift = ((tx * 7 + ty * 13) % 5 - 2) * 4;
+            ctx.fillStyle = `rgb(${214 + shift}, ${207 + shift}, ${194 + shift})`;
+            ctx.fillRect(x0 + 2, y0 + 2, step - 4, step - 4);
+
+            for (let s = 0; s < 140; s++) {
+              const sx = x0 + 6 + Math.random() * (step - 12);
+              const sy = y0 + 6 + Math.random() * (step - 12);
+              const sr = 1 + Math.random() * 3.5;
+              const palette = [
+                'rgba(92, 84, 74, 0.34)',
+                'rgba(155, 146, 132, 0.32)',
+                'rgba(248, 245, 238, 0.36)',
+                'rgba(68, 63, 58, 0.25)'
+              ];
+              ctx.fillStyle = palette[s % palette.length];
+              ctx.beginPath();
+              ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.strokeStyle = 'rgba(110, 103, 94, 0.65)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(x0 + 1.5, y0 + 1.5, step - 3, step - 3);
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 4);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createDeskTopTexture(seedOffset = 0) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 256;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#c89b9e';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = 0; i < 180; i++) {
+          const x = ((i * 73 + seedOffset * 41) % canvas.width);
+          const y = ((i * 53 + seedOffset * 29) % canvas.height);
+          const r = 8 + ((i * 11) % 24);
+          ctx.fillStyle = i % 3 === 0
+            ? 'rgba(138, 68, 76, 0.24)'
+            : i % 3 === 1
+              ? 'rgba(235, 214, 215, 0.24)'
+              : 'rgba(92, 62, 68, 0.16)';
+          ctx.beginPath();
+          ctx.ellipse(x, y, r * 1.2, r * 0.8, (i % 6) * 0.3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.strokeStyle = 'rgba(110, 68, 72, 0.45)';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, canvas.width - 6, canvas.height - 6);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createBoardTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1024;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#f4f6f8';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#142038';
+        ctx.font = 'bold 34px "Cairo", sans-serif';
+        ctx.fillText('بسم الله الرحمن الرحيم', canvas.width - 44, 58);
+
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, 78);
+        ctx.lineTo(canvas.width - 40, 78);
+        ctx.stroke();
+
+        ctx.font = '600 25px "Cairo", sans-serif';
+        const lines = [
+          'الموضوع: تركيب الخلية والانقسام الخلوي',
+          '١- تتكون الخلية من الغشاء البلازمي والسيتوبلازم والنواة.',
+          '٢- تحتوي النواة على المادة الوراثية وتنظم أنشطة الخلية.',
+          '٣- تمر الخلية بمراحل نمو وانقسام لتكوين خلايا جديدة.',
+          'ملاحظة: قارن بين الخلية النباتية والحيوانية في الدفتر.'
+        ];
+        lines.forEach((txt, idx) => {
+          ctx.fillStyle = idx === 0 ? '#0f4c81' : '#1e293b';
+          ctx.fillText(txt, canvas.width - 48, 125 + idx * 54);
+        });
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.ellipse(830, 485, 110, 62, -0.15, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(835, 488, 36, 22, 0.1, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(240, 485, 72, 46, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.ellipse(420, 485, 72, 46, 0, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createSchedulePosterTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 768;
+        canvas.height = 640;
+        const ctx = canvas.getContext('2d');
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#4c1d1b';
+        ctx.fillRect(0, 0, canvas.width, 62);
+
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#fef3c7';
+        ctx.font = 'bold 20px "Cairo", sans-serif';
+        ctx.fillText('مدارس شموع الأمل الأهلية • ثالث ثانوي', canvas.width / 2, 38);
+
+        ctx.fillStyle = '#e2e8f0';
+        ctx.fillRect(0, 62, canvas.width, 48);
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 28px "Cairo", sans-serif';
+        ctx.fillText('الجدول الدراسي الأسبوعي', canvas.width / 2, 95);
+
+        const days = ['السبت', 'الأحد', 'الإثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+        const subjects = ['رياضيات', 'فيزياء', 'كيمياء', 'أحياء', 'لغة عربية', 'إنجليزي', 'قرآن'];
+        const cols = 8;
+        const rows = 7;
+        const startX = 24;
+        const startY = 124;
+        const tableW = canvas.width - 48;
+        const tableH = canvas.height - 152;
+        const cw = tableW / cols;
+        const rh = tableH / rows;
+
+        ctx.font = 'bold 16px "Cairo", sans-serif';
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const x = startX + c * cw;
+            const y = startY + r * rh;
+
+            if (r === 0) {
+              ctx.fillStyle = '#99f6e4';
+            } else if (c === cols - 1) {
+              ctx.fillStyle = '#fed7aa';
+            } else {
+              ctx.fillStyle = r % 2 === 0 ? '#ffffff' : '#f1f5f9';
+            }
+            ctx.fillRect(x, y, cw, rh);
+
+            ctx.strokeStyle = '#475569';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(x, y, cw, rh);
+
+            ctx.fillStyle = '#0f172a';
+            let label = '';
+            if (r === 0 && c === cols - 1) label = 'اليوم';
+            else if (r === 0) label = `حصة ${cols - 1 - c}`;
+            else if (c === cols - 1) label = days[r - 1];
+            else label = subjects[(r * 3 + c) % subjects.length];
+
+            ctx.fillText(label, x + cw / 2, y + rh / 2 + 6);
+          }
+        }
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function createWindowInscriptionTexture() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 512;
+        canvas.height = 192;
+        const ctx = canvas.getContext('2d');
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.direction = 'rtl';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(15, 45, 95, 0.72)';
+        ctx.font = 'bold 44px "Cairo", sans-serif';
+        ctx.fillText('محمد توفيق', canvas.width / 2, 118);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // =========================================================================
+      // 5. THREE.JS SCENE & HORSESHOE / U-SHAPED ROOM (NO PEOPLE OR AVATARS)
+      // =========================================================================
+      const container = document.getElementById('scene-container');
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color('#a8ccf0');
+      scene.fog = new THREE.Fog('#d5e5f4', 22, 52);
+
+      const camera = new THREE.PerspectiveCamera(
+        65,
+        container.clientWidth / Math.max(1, container.clientHeight),
+        0.1,
+        100
+      );
+
+      const renderer = new THREE.WebGLRenderer({
+        antialias: true,
+        powerPreference: 'high-performance'
+      });
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.08;
+      container.appendChild(renderer.domElement);
+
+      const ROOM_H = 3.6;
+      const WALL_THICK = 0.24;
+
+      const wallTex = createWallTexture();
+      const floorTex = createFloorTexture();
+
+      const wallMat = new THREE.MeshStandardMaterial({
+        map: wallTex,
+        roughness: 0.76,
+        metalness: 0.04
+      });
+
+      const floorMat = new THREE.MeshStandardMaterial({
+        map: floorTex,
+        roughness: 0.42,
+        metalness: 0.08
+      });
+
+      const ceilingMat = new THREE.MeshStandardMaterial({
+        color: '#f8fafc',
+        roughness: 0.85,
+        metalness: 0.02
+      });
+
+      const trimMat = new THREE.MeshStandardMaterial({
+        color: '#cbd5e1',
+        roughness: 0.55,
+        metalness: 0.15
+      });
+
+      // Horseshoe / U-shaped polygon floor & ceiling
+      const horseshoeShape = new THREE.Shape();
+      horseshoeShape.moveTo(-3.9, 5.25);
+      horseshoeShape.lineTo(3.9, 5.25);
+      horseshoeShape.lineTo(3.9, -4.9);
+      horseshoeShape.lineTo(-3.9, -4.9);
+      horseshoeShape.closePath();
+
+      const polyFloorGeo = new THREE.ShapeGeometry(horseshoeShape);
+      const floorMesh = new THREE.Mesh(polyFloorGeo, floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      scene.add(floorMesh);
+
+      const ceilingMesh = new THREE.Mesh(polyFloorGeo, ceilingMat);
+      ceilingMesh.rotation.x = Math.PI / 2;
+      ceilingMesh.position.y = ROOM_H;
+      scene.add(ceilingMesh);
+
+      function addWallBox(x, y, z, w, h, d, rotY = 0, mat = wallMat) {
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        mesh.position.set(x, y, z);
+        mesh.rotation.y = rotY;
+        scene.add(mesh);
+        return mesh;
+      }
+
+      // 1) Back / Board Wall (z = -4.8)
+      addWallBox(0, ROOM_H / 2, -4.8, 7.84, ROOM_H, WALL_THICK, 0);
+
+      // 2) Left Wall
+      addWallBox(-3.8, ROOM_H / 2, -1.075, WALL_THICK, ROOM_H, 7.6, 0);
+
+      // 3) Right Wall with 2 arched windows
+      const rightWinCentersZ = [-2.55, 0.55];
+      const rightWinW = 1.85;
+      const winBottomY = 0.98;
+      const winTopY = 2.86;
+      const winH = winTopY - winBottomY;
+      const winMidY = (winBottomY + winTopY) / 2;
+      const upperWallH = ROOM_H - winTopY;
+
+      addWallBox(3.8, winBottomY / 2, -1.075, WALL_THICK, winBottomY, 7.55, 0);
+      addWallBox(3.8, winTopY + upperWallH / 2, -1.075, WALL_THICK, upperWallH, 7.55, 0);
+      addWallBox(3.8, winMidY, -4.1625, WALL_THICK, winH, 1.375, 0);
+      addWallBox(3.8, winMidY, -1.0, WALL_THICK, winH, 1.25, 0);
+      addWallBox(3.8, winMidY, 2.0875, WALL_THICK, winH, 1.225, 0);
+
+      // 4) Center segment of opposite horseshoe wall holding the weekly schedule
+      addWallBox(0, ROOM_H / 2, 5.15, 3.44, ROOM_H, WALL_THICK, 0);
+
+      const frameMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.42, metalness: 0.18 });
+      const blueGlassMat = new THREE.MeshPhysicalMaterial({
+        color: '#7dd3fc',
+        transparent: true,
+        opacity: 0.30,
+        roughness: 0.12,
+        metalness: 0.05,
+        side: THREE.DoubleSide
+      });
+      const barMat = new THREE.MeshStandardMaterial({
+        color: '#475569',
+        roughness: 0.4,
+        metalness: 0.75
+      });
+      const inscriptionTex = createWindowInscriptionTexture();
+      const inscriptionMat = new THREE.MeshBasicMaterial({
+        map: inscriptionTex,
+        transparent: true,
+        side: THREE.DoubleSide
+      });
+
+      function createPhotoMatchedArchedWindow({
+        wSpan,
+        hSpan,
+        bottomY,
+        showInscription = false,
+        barsOffsetZ = 0.03
+      }) {
+        const wg = new THREE.Group();
+        const archRadius = (wSpan - 0.12) / 2;
+        const springY = bottomY + hSpan - archRadius;
+        const lowerH = springY - bottomY;
+        const lowerMidY = bottomY + lowerH / 2;
+
+        const botBar = new THREE.Mesh(new THREE.BoxGeometry(wSpan + 0.08, 0.075, 0.18), frameMat);
+        botBar.position.set(0, bottomY + 0.0375, 0);
+        wg.add(botBar);
+
+        const leftJamb = new THREE.Mesh(new THREE.BoxGeometry(0.075, lowerH, 0.16), frameMat);
+        leftJamb.position.set(-wSpan / 2 + 0.0375, lowerMidY, 0);
+        wg.add(leftJamb);
+
+        const rightJamb = new THREE.Mesh(new THREE.BoxGeometry(0.075, lowerH, 0.16), frameMat);
+        rightJamb.position.set(wSpan / 2 - 0.0375, lowerMidY, 0);
+        wg.add(rightJamb);
+
+        const centerMullion = new THREE.Mesh(new THREE.BoxGeometry(0.06, lowerH, 0.13), frameMat);
+        centerMullion.position.set(0, lowerMidY, 0);
+        wg.add(centerMullion);
+
+        const transom = new THREE.Mesh(new THREE.BoxGeometry(wSpan, 0.07, 0.16), frameMat);
+        transom.position.set(0, springY, 0);
+        wg.add(transom);
+
+        const archGlassGeo = new THREE.CircleGeometry(archRadius, 32, 0, Math.PI);
+        const archGlass = new THREE.Mesh(archGlassGeo, blueGlassMat);
+        archGlass.position.set(0, springY, 0);
+        wg.add(archGlass);
+
+        const outerArchRim = new THREE.Mesh(
+          new THREE.TorusGeometry(archRadius, 0.042, 12, 32, Math.PI),
+          frameMat
+        );
+        outerArchRim.position.set(0, springY, 0);
+        wg.add(outerArchRim);
+
+        const innerBoxW = archRadius * 0.72;
+        const innerBoxH = archRadius * 0.46;
+        const innerBoxCenterY = springY + innerBoxH / 2 + 0.02;
+
+        const ibTop = new THREE.Mesh(new THREE.BoxGeometry(innerBoxW + 0.05, 0.045, 0.11), frameMat);
+        ibTop.position.set(0, springY + innerBoxH + 0.02, 0);
+        wg.add(ibTop);
+
+        const ibLeft = new THREE.Mesh(new THREE.BoxGeometry(0.045, innerBoxH, 0.11), frameMat);
+        ibLeft.position.set(-innerBoxW / 2, innerBoxCenterY, 0);
+        wg.add(ibLeft);
+
+        const ibRight = new THREE.Mesh(new THREE.BoxGeometry(0.045, innerBoxH, 0.11), frameMat);
+        ibRight.position.set(innerBoxW / 2, innerBoxCenterY, 0);
+        wg.add(ibRight);
+
+        const spokeAngles = [Math.PI * 0.24, Math.PI * 0.76];
+        spokeAngles.forEach((ang) => {
+          const sx = Math.cos(ang);
+          const sy = Math.sin(ang);
+          const rStart = innerBoxW * 0.56;
+          const rEnd = archRadius;
+          const spokeLen = Math.max(0.1, rEnd - rStart);
+          const rMid = (rStart + rEnd) / 2;
+
+          const spoke = new THREE.Mesh(new THREE.BoxGeometry(spokeLen, 0.042, 0.10), frameMat);
+          spoke.position.set(sx * rMid, springY + sy * rMid, 0);
+          spoke.rotation.z = ang;
+          wg.add(spoke);
+        });
+
+        if (showInscription) {
+          const inscPlane = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.34), inscriptionMat);
+          inscPlane.position.set(0, springY + archRadius * 0.72, -0.02);
+          wg.add(inscPlane);
+        }
+
+        const lowerGlass = new THREE.Mesh(new THREE.PlaneGeometry(wSpan - 0.12, lowerH - 0.08), blueGlassMat);
+        lowerGlass.position.set(0, lowerMidY, 0);
+        wg.add(lowerGlass);
+
+        const barCount = 6;
+        for (let b = 0; b < barCount; b++) {
+          const frac = (b + 0.5) / barCount;
+          const bx = -wSpan / 2 + 0.11 + frac * (wSpan - 0.22);
+          const vBar = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, lowerH - 0.06, 8), barMat);
+          vBar.position.set(bx, lowerMidY, barsOffsetZ);
+          wg.add(vBar);
+        }
+
+        [-lowerH * 0.22, lowerH * 0.22].forEach((offset) => {
+          const hBar = new THREE.Mesh(new THREE.BoxGeometry(wSpan - 0.14, 0.018, 0.02), barMat);
+          hBar.position.set(0, lowerMidY + offset, barsOffsetZ);
+          wg.add(hBar);
+        });
+
+        return wg;
+      }
+
+      // Obtuse-angled side wings of horseshoe wall, each with an arched window (no open shutter)
+      function buildAngledWindowWall(p1, p2) {
+        const dx = p2.x - p1.x;
+        const dz = p2.z - p1.z;
+        const segLen = Math.hypot(dx, dz);
+        const cx = (p1.x + p2.x) / 2;
+        const cz = (p1.z + p2.z) / 2;
+        const yaw = -Math.atan2(dz, dx);
+
+        const wallGroup = new THREE.Group();
+        wallGroup.position.set(cx, 0, cz);
+        wallGroup.rotation.y = yaw;
+
+        const wWin = 1.78;
+        const sidePierW = (segLen - wWin) / 2 + 0.08;
+
+        const sill = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.16, winBottomY, WALL_THICK), wallMat);
+        sill.position.set(0, winBottomY / 2, 0);
+        wallGroup.add(sill);
+
+        const header = new THREE.Mesh(new THREE.BoxGeometry(segLen + 0.16, upperWallH, WALL_THICK), wallMat);
+        header.position.set(0, winTopY + upperWallH / 2, 0);
+        wallGroup.add(header);
+
+        const leftPier = new THREE.Mesh(new THREE.BoxGeometry(sidePierW, winH, WALL_THICK), wallMat);
+        leftPier.position.set(-(wWin / 2 + sidePierW / 2 - 0.02), winMidY, 0);
+        wallGroup.add(leftPier);
+
+        const rightPier = new THREE.Mesh(new THREE.BoxGeometry(sidePierW, winH, WALL_THICK), wallMat);
+        rightPier.position.set(wWin / 2 + sidePierW / 2 - 0.02, winMidY, 0);
+        wallGroup.add(rightPier);
+
+        const winMesh = createPhotoMatchedArchedWindow({
+          wSpan: wWin,
+          hSpan: winH,
+          bottomY: winBottomY,
+          showInscription: false,
+          barsOffsetZ: -0.03
+        });
+        winMesh.position.set(0, 0, -0.02);
+        wallGroup.add(winMesh);
+
+        scene.add(wallGroup);
+      }
+
+      buildAngledWindowWall({ x: -3.8, z: 2.65 }, { x: -1.65, z: 5.15 });
+      buildAngledWindowWall({ x: 1.65, z: 5.15 }, { x: 3.8, z: 2.65 });
+
+      rightWinCentersZ.forEach((wz, idx) => {
+        const rightWin = createPhotoMatchedArchedWindow({
+          wSpan: rightWinW,
+          hSpan: winH,
+          bottomY: winBottomY,
+          showInscription: idx === 0,
+          barsOffsetZ: 0.03
+        });
+        rightWin.rotation.y = -Math.PI / 2;
+        rightWin.position.set(3.78, 0, wz);
+        scene.add(rightWin);
+      });
+
+      // Outdoor trees & buildings visible outside windows
+      const outdoorGroup = new THREE.Group();
+      scene.add(outdoorGroup);
+
+      const groundOutMat = new THREE.MeshStandardMaterial({ color: '#869974', roughness: 0.92 });
+      const outGround = new THREE.Mesh(new THREE.PlaneGeometry(56, 56), groundOutMat);
+      outGround.rotation.x = -Math.PI / 2;
+      outGround.position.set(14, -0.05, 5);
+      outdoorGroup.add(outGround);
+
+      const bldgMat1 = new THREE.MeshStandardMaterial({ color: '#e6ddd0', roughness: 0.8 });
+      const bldgMat2 = new THREE.MeshStandardMaterial({ color: '#d2c7b8', roughness: 0.85 });
+      const roofMat = new THREE.MeshStandardMaterial({ color: '#94887e', roughness: 0.8 });
+
+      function createOutdoorBuilding(x, z, w, h, d, mat) {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+        body.position.y = h / 2;
+        g.add(body);
+
+        const roof = new THREE.Mesh(new THREE.BoxGeometry(w + 0.3, 0.25, d + 0.3), roofMat);
+        roof.position.y = h + 0.125;
+        g.add(roof);
+
+        g.position.set(x, 0, z);
+        outdoorGroup.add(g);
+      }
+
+      createOutdoorBuilding(13.5, -3.5, 6.5, 5.2, 5.5, bldgMat1);
+      createOutdoorBuilding(15.5, 3.8, 7.2, 4.6, 6.0, bldgMat2);
+      createOutdoorBuilding(6.5, 11.8, 6.8, 4.8, 5.5, bldgMat1);
+      createOutdoorBuilding(-6.8, 11.2, 7.2, 4.5, 5.8, bldgMat2);
+
+      const trunkMat = new THREE.MeshStandardMaterial({ color: '#5c4632', roughness: 0.9 });
+      const leafMats = [
+        new THREE.MeshStandardMaterial({ color: '#46763b', roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: '#568847', roughness: 0.8 }),
+        new THREE.MeshStandardMaterial({ color: '#3b6431', roughness: 0.85 })
+      ];
+
+      function createOutdoorTree(x, z, scale = 1, leafIdx = 0) {
+        const t = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18 * scale, 0.28 * scale, 2.2 * scale, 8), trunkMat);
+        trunk.position.y = 1.1 * scale;
+        t.add(trunk);
+
+        const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.45 * scale, 1), leafMats[leafIdx % leafMats.length]);
+        crown1.position.y = 2.7 * scale;
+        t.add(crown1);
+
+        const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05 * scale, 1), leafMats[(leafIdx + 1) % leafMats.length]);
+        crown2.position.set(0.55 * scale, 3.3 * scale, 0.3 * scale);
+        t.add(crown2);
+
+        t.position.set(x, 0, z);
+        outdoorGroup.add(t);
+      }
+
+      createOutdoorTree(8.2, -2.5, 1.15, 0);
+      createOutdoorTree(9.2, 0.4, 1.3, 1);
+      createOutdoorTree(5.4, 6.8, 1.2, 2);
+      createOutdoorTree(-5.2, 6.6, 1.15, 0);
+
+      // Single dry-erase board
+      const boardFrameMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', roughness: 0.45, metalness: 0.4 });
+      const board1Mat = new THREE.MeshStandardMaterial({ map: createBoardTexture(), roughness: 0.28, metalness: 0.05 });
+
+      const boardGroup = new THREE.Group();
+      boardGroup.add(new THREE.Mesh(new THREE.BoxGeometry(2.53, 1.60, 0.04), boardFrameMat));
+      const boardSurface = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.52), board1Mat);
+      boardSurface.position.z = 0.023;
+      boardGroup.add(boardSurface);
+      const boardTray = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.035, 0.08), boardFrameMat);
+      boardTray.position.set(0, -0.79, 0.04);
+      boardGroup.add(boardTray);
+      boardGroup.position.set(1.35, 1.85, -4.67);
+      scene.add(boardGroup);
+
+      // Schedule poster on center wall of horseshoe
+      const posterMat = new THREE.MeshStandardMaterial({ map: createSchedulePosterTexture(), roughness: 0.55 });
+      const posterGroup = new THREE.Group();
+      posterGroup.add(
+        new THREE.Mesh(
+          new THREE.BoxGeometry(1.78, 1.44, 0.045),
+          new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.6 })
+        )
+      );
+      const posterFace = new THREE.Mesh(new THREE.PlaneGeometry(1.70, 1.36), posterMat);
+      posterFace.position.z = -0.026;
+      posterFace.rotation.y = Math.PI;
+      posterGroup.add(posterFace);
+      posterGroup.position.set(0, 2.48, 5.01);
+      scene.add(posterGroup);
+
+      // Door on far left of board wall
+      const metalDoorMat = new THREE.MeshStandardMaterial({ color: '#6b7785', roughness: 0.48, metalness: 0.55 });
+      const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.26, 0.08), trimMat);
+      doorFrame.position.set(-3.05, 1.13, -4.66);
+      scene.add(doorFrame);
+      const metalDoorLeaf = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.18, 0.06), metalDoorMat);
+      metalDoorLeaf.position.set(-3.05, 1.11, -4.64);
+      scene.add(metalDoorLeaf);
+      const handleMat = new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.3, metalness: 0.8 });
+      const doorHandle = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.14, 0.07), handleMat);
+      doorHandle.position.set(-2.66, 1.05, -4.59);
+      scene.add(doorHandle);
+
+      // Electrical switches between door and board
+      const plateMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.4 });
+      const switchBtnMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.35 });
+      const switchGroup = new THREE.Group();
+      switchGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.15, 0.025), plateMat));
+      [-0.03, 0.03].forEach((ox) => {
+        const btn = new THREE.Mesh(new THREE.BoxGeometry(0.038, 0.052, 0.015), switchBtnMat);
+        btn.position.set(ox, 0, 0.016);
+        switchGroup.add(btn);
+      });
+      switchGroup.position.set(-1.22, 1.38, -4.67);
+      scene.add(switchGroup);
+
+      // Rotating ceiling fan
+      const fanGroup = new THREE.Group();
+      fanGroup.position.set(0, ROOM_H, 0.1);
+      scene.add(fanGroup);
+
+      const fanMotorMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', roughness: 0.35, metalness: 0.65 });
+      const fanBladeMat = new THREE.MeshStandardMaterial({ color: '#e2e8f0', roughness: 0.55, metalness: 0.15 });
+
+      const downRod = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.55, 12), fanMotorMat);
+      downRod.position.y = -0.275;
+      fanGroup.add(downRod);
+
+      const motorHousing = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.2, 20), fanMotorMat);
+      motorHousing.position.y = -0.58;
+      fanGroup.add(motorHousing);
+
+      const bladesPivot = new THREE.Group();
+      bladesPivot.position.y = -0.62;
+      fanGroup.add(bladesPivot);
+
+      for (let i = 0; i < 3; i++) {
+        const bladeHolder = new THREE.Group();
+        bladeHolder.rotation.y = (i * Math.PI * 2) / 3;
+
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.32), fanMotorMat);
+        arm.position.set(0.22, 0, 0);
+        bladeHolder.add(arm);
+
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.015, 0.17), fanBladeMat);
+        blade.position.set(0.68, -0.01, 0);
+        blade.rotation.x = 0.12;
+        bladeHolder.add(blade);
+
+        bladesPivot.add(bladeHolder);
+      }
+
+      // School desks & benches (Zero people or avatars)
+      const deskMetalMat = new THREE.MeshStandardMaterial({ color: '#9e8286', roughness: 0.55, metalness: 0.45 });
+      const benchWoodMat = new THREE.MeshStandardMaterial({ color: '#b58963', roughness: 0.68, metalness: 0.05 });
+      const deskTopMats = [
+        new THREE.MeshStandardMaterial({ map: createDeskTopTexture(1), roughness: 0.52, metalness: 0.06 }),
+        new THREE.MeshStandardMaterial({ map: createDeskTopTexture(2), roughness: 0.55, metalness: 0.06 }),
+        new THREE.MeshStandardMaterial({ map: createDeskTopTexture(3), roughness: 0.5, metalness: 0.06 })
+      ];
+
+      function createSchoolDesk(x, z, rotY = 0, variantIdx = 0) {
+        const dg = new THREE.Group();
+        const deskW = 1.24;
+        const deskD = 0.52;
+        const deskH = 0.78;
+        const benchH = 0.46;
+        const topMat = deskTopMats[variantIdx % deskTopMats.length];
+
+        const topMesh = new THREE.Mesh(new THREE.BoxGeometry(deskW, 0.045, deskD), topMat);
+        topMesh.position.set(0, deskH, 0);
+        dg.add(topMesh);
+
+        const frontApron = new THREE.Mesh(new THREE.BoxGeometry(deskW - 0.08, 0.14, 0.025), topMat);
+        frontApron.position.set(0, deskH - 0.09, -deskD / 2 + 0.04);
+        dg.add(frontApron);
+
+        const cubbyShelf = new THREE.Mesh(new THREE.BoxGeometry(deskW - 0.12, 0.02, deskD * 0.65), benchWoodMat);
+        cubbyShelf.position.set(0, deskH - 0.16, -0.02);
+        dg.add(cubbyShelf);
+
+        const benchZ = 0.42;
+        const benchSeat = new THREE.Mesh(new THREE.BoxGeometry(deskW - 0.04, 0.04, 0.28), benchWoodMat);
+        benchSeat.position.set(0, benchH, benchZ);
+        dg.add(benchSeat);
+
+        [-deskW / 2 + 0.08, deskW / 2 - 0.08].forEach((lx) => {
+          const fLeg = new THREE.Mesh(new THREE.BoxGeometry(0.035, deskH, 0.035), deskMetalMat);
+          fLeg.position.set(lx, deskH / 2, -deskD / 2 + 0.06);
+          dg.add(fLeg);
+
+          const bLeg = new THREE.Mesh(new THREE.BoxGeometry(0.035, deskH, 0.035), deskMetalMat);
+          bLeg.position.set(lx, deskH / 2, deskD / 2 - 0.06);
+          dg.add(bLeg);
+
+          const seatLeg1 = new THREE.Mesh(new THREE.BoxGeometry(0.035, benchH, 0.035), deskMetalMat);
+          seatLeg1.position.set(lx, benchH / 2, benchZ - 0.09);
+          dg.add(seatLeg1);
+
+          const seatLeg2 = new THREE.Mesh(new THREE.BoxGeometry(0.035, benchH, 0.035), deskMetalMat);
+          seatLeg2.position.set(lx, benchH / 2, benchZ + 0.09);
+          dg.add(seatLeg2);
+
+          const runner = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.03, benchZ + 0.24), deskMetalMat);
+          runner.position.set(lx, 0.015, 0.14);
+          dg.add(runner);
+        });
+
+        dg.position.set(x, 0, z);
+        dg.rotation.y = rotY;
+        scene.add(dg);
+      }
+
+      const rowZPositions = [-2.55, -0.85, 0.85, 2.55];
+      rowZPositions.forEach((rz, rIdx) => {
+        createSchoolDesk(-1.55, rz, 0, rIdx);
+        createSchoolDesk(1.15, rz, 0, rIdx + 1);
+      });
+
+      // Bright, airy daylight lighting
+      const hemiLight = new THREE.HemisphereLight('#f0f9ff', '#cbd5e1', 1.05);
+      hemiLight.position.set(0, ROOM_H, 0);
+      scene.add(hemiLight);
+
+      const ambientLight = new THREE.AmbientLight('#e0f2fe', 0.42);
+      scene.add(ambientLight);
+
+      const sunLight = new THREE.DirectionalLight('#fffbeb', 1.55);
+      sunLight.position.set(9.5, 5.4, 1.4);
+      sunLight.target.position.set(-1.0, 0.4, 0.2);
+      scene.add(sunLight);
+      scene.add(sunLight.target);
+
+      const fillLight = new THREE.PointLight('#e0f2fe', 0.55, 18);
+      fillLight.position.set(-2.0, 2.5, 1.2);
+      scene.add(fillLight);
+
+      // =========================================================================
+      // 6. VIEWPOINTS, CAMERA-ONLY SIT/STAND & NAVIGATION LOOP
+      // =========================================================================
+      const VIEWPOINTS = {
+        entrance: {
+          pos: new THREE.Vector3(-1.35, 1.65, 3.65),
+          yaw: 0.22,
+          pitch: -0.04
+        },
+        center: {
+          pos: new THREE.Vector3(-0.15, 1.65, 0.25),
+          yaw: 0.08,
+          pitch: -0.03
+        },
+        board: {
+          pos: new THREE.Vector3(0.1, 1.62, -2.1),
+          yaw: 0.0,
+          pitch: 0.02
+        },
+        horseshoe: {
+          pos: new THREE.Vector3(-0.15, 1.65, 0.85),
+          yaw: Math.PI,
+          pitch: 0.04
+        }
+      };
+
+      const playerState = {
+        pos: VIEWPOINTS.entrance.pos.clone(),
+        yaw: VIEWPOINTS.entrance.yaw,
+        pitch: VIEWPOINTS.entrance.pitch,
+        targetPos: null,
+        targetYaw: null,
+        targetPitch: null
+      };
+
+      function getTargetEyeHeight() {
+        return isSeated ? 1.05 : 1.65;
+      }
+
+      function setCameraViewpoint(key) {
+        if (isSeated) {
+          isSeated = false;
+          const sitLabel = document.getElementById('ui-btn-sitstand');
+          if (sitLabel) sitLabel.textContent = I18N[currentLang].sitAction;
+          const sitBtn = document.getElementById('btn-sit-stand');
+          if (sitBtn) sitBtn.classList.remove('is-active');
+          updateMovementControlsUI();
+        }
+        const vp = VIEWPOINTS[key] || VIEWPOINTS.entrance;
+        playerState.targetPos = vp.pos.clone();
+        playerState.targetPos.y = getTargetEyeHeight();
+        playerState.targetYaw = vp.yaw;
+        playerState.targetPitch = vp.pitch;
+
+        document.querySelectorAll('.view-btn').forEach((btn) => {
+          btn.classList.toggle('active-view', btn.dataset.view === key);
+        });
+        updateSeatProximityBanner();
+      }
+
+      function clampPlayerPosition() {
+        const minX = -3.25;
+        const maxX = 3.25;
+        const minZ = -4.15;
+        const maxCenterZ = 4.45;
+
+        playerState.pos.x = Math.max(minX, Math.min(maxX, playerState.pos.x));
+        playerState.pos.z = Math.max(minZ, Math.min(maxCenterZ, playerState.pos.z));
+
+        if (playerState.pos.z > 2.45) {
+          const t = Math.min(1, (playerState.pos.z - 2.45) / (4.45 - 2.45));
+          const allowedHalfW = 3.25 - t * (3.25 - 1.35);
+          playerState.pos.x = Math.max(-allowedHalfW, Math.min(allowedHalfW, playerState.pos.x));
+        }
+      }
+
+      const SEAT_ANCHORS = [];
+      rowZPositions.forEach((rz) => {
+        SEAT_ANCHORS.push({ x: -1.55, z: rz + 0.42, yaw: 0.0 });
+        SEAT_ANCHORS.push({ x: 1.15, z: rz + 0.42, yaw: 0.0 });
+      });
+
+      function findNearestSeat(maxDist = 1.65) {
+        let best = null;
+        let bestDist = maxDist;
+        for (let i = 0; i < SEAT_ANCHORS.length; i++) {
+          const s = SEAT_ANCHORS[i];
+          const d = Math.hypot(playerState.pos.x - s.x, playerState.pos.z - s.z);
+          if (d < bestDist) {
+            bestDist = d;
+            best = s;
+          }
+        }
+        return best;
+      }
+
+      function updateSeatProximityBanner() {
+        const statusEl = document.getElementById('ui-status-text');
+        if (!statusEl) return;
+        const dict = I18N[currentLang];
+        if (isSeated) {
+          statusEl.textContent = dict.sittingMsg;
+        } else if (findNearestSeat(1.65)) {
+          statusEl.textContent = dict.nearSeatMsg;
+        } else {
+          statusEl.textContent = dict.standingMsg;
+        }
+      }
+
+      function toggleSitStandCamera() {
+        cancelPresetLerp();
+        if (!isSeated) {
+          const nearest = findNearestSeat(1.75);
+          isSeated = true;
+          // Clear any active horizontal movement inputs immediately upon sitting
+          activeInputs.forward = false;
+          activeInputs.backward = false;
+          activeInputs.left = false;
+          activeInputs.right = false;
+
+          if (nearest) {
+            playerState.pos.x = nearest.x;
+            playerState.pos.z = nearest.z;
+            playerState.yaw = nearest.yaw;
+          }
+          playerState.pitch = -0.02;
+          clampPlayerPosition();
+        } else {
+          isSeated = false;
+          playerState.pos.z = Math.min(4.45, playerState.pos.z + 0.22);
+          clampPlayerPosition();
+        }
+
+        const sitLabel = document.getElementById('ui-btn-sitstand');
+        if (sitLabel) {
+          sitLabel.textContent = isSeated ? I18N[currentLang].standAction : I18N[currentLang].sitAction;
+        }
+        const sitBtn = document.getElementById('btn-sit-stand');
+        if (sitBtn) {
+          sitBtn.classList.toggle('is-active', isSeated);
+        }
+        updateMovementControlsUI();
+        updateSeatProximityBanner();
+      }
+
+      const activeInputs = {
+        forward: false,
+        backward: false,
+        left: false,
+        right: false,
+        turnleft: false,
+        turnright: false,
+        lookup: false,
+        lookdown: false
+      };
+
+      function cancelPresetLerp() {
+        playerState.targetPos = null;
+        playerState.targetYaw = null;
+        playerState.targetPitch = null;
+      }
+
+      window.addEventListener('keydown', (e) => {
+        const activeTag = document.activeElement && document.activeElement.tagName;
+        if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        cancelPresetLerp();
+        switch (e.code) {
+          case 'KeyW':
+          case 'ArrowUp':
+            if (!isSeated) activeInputs.forward = true;
+            break;
+          case 'KeyS':
+          case 'ArrowDown':
+            if (!isSeated) activeInputs.backward = true;
+            break;
+          case 'KeyA':
+            if (!isSeated) activeInputs.left = true;
+            break;
+          case 'KeyD':
+            if (!isSeated) activeInputs.right = true;
+            break;
+          case 'ArrowLeft':
+          case 'KeyQ':
+            activeInputs.turnleft = true;
+            break;
+          case 'ArrowRight':
+          case 'KeyE':
+            activeInputs.turnright = true;
+            break;
+          case 'KeyC':
+            toggleSitStandCamera();
+            break;
+          case 'KeyR':
+            setCameraViewpoint('entrance');
+            break;
+        }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        switch (e.code) {
+          case 'KeyW':
+          case 'ArrowUp':
+            activeInputs.forward = false;
+            break;
+          case 'KeyS':
+          case 'ArrowDown':
+            activeInputs.backward = false;
+            break;
+          case 'KeyA':
+            activeInputs.left = false;
+            break;
+          case 'KeyD':
+            activeInputs.right = false;
+            break;
+          case 'ArrowLeft':
+          case 'KeyQ':
+            activeInputs.turnleft = false;
+            break;
+          case 'ArrowRight':
+          case 'KeyE':
+            activeInputs.turnright = false;
+            break;
+        }
+      });
+
+      let isDragging = false;
+      let prevPointerX = 0;
+      let prevPointerY = 0;
+
+      function triggerWelcomeGreetingOnce() {
+        if (welcomeSpokenOnce) return;
+        welcomeSpokenOnce = true;
+        speakTeacherText(I18N[currentLang].welcomeSpoken, false);
+      }
+
+      function onPointerDown(clientX, clientY) {
+        isDragging = true;
+        prevPointerX = clientX;
+        prevPointerY = clientY;
+        cancelPresetLerp();
+        triggerWelcomeGreetingOnce();
+      }
+
+      function onPointerMove(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - prevPointerX;
+        const dy = clientY - prevPointerY;
+        prevPointerX = clientX;
+        prevPointerY = clientY;
+
+        const sensitivity = 0.0042;
+        playerState.yaw -= dx * sensitivity;
+        playerState.pitch -= dy * sensitivity;
+        playerState.pitch = Math.max(-1.25, Math.min(1.25, playerState.pitch));
+      }
+
+      function onPointerUp() {
+        isDragging = false;
+      }
+
+      container.addEventListener('mousedown', (e) => onPointerDown(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
+      window.addEventListener('mouseup', onPointerUp);
+
+      container.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          onPointerDown(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1 && isDragging) {
+          onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', onPointerUp);
+
+      document.querySelectorAll('.hold-btn').forEach((btn) => {
+        const action = btn.dataset.hold;
+        const isMoveBtn = btn.dataset.moveBtn === 'true';
+        const startHold = (ev) => {
+          ev.preventDefault();
+          if (isSeated && isMoveBtn) return;
+          cancelPresetLerp();
+          triggerWelcomeGreetingOnce();
+          if (action && Object.prototype.hasOwnProperty.call(activeInputs, action)) {
+            activeInputs[action] = true;
+            btn.classList.add('is-active');
+          }
+        };
+        const endHold = () => {
+          if (action && Object.prototype.hasOwnProperty.call(activeInputs, action)) {
+            activeInputs[action] = false;
+            btn.classList.remove('is-active');
+          }
+        };
+
+        btn.addEventListener('mousedown', startHold);
+        btn.addEventListener('touchstart', startHold, { passive: false });
+        ['mouseup', 'mouseleave', 'touchend', 'touchcancel'].forEach((evtName) => {
+          btn.addEventListener(evtName, endHold);
+        });
+      });
+
+      document.querySelectorAll('.view-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          triggerWelcomeGreetingOnce();
+          setCameraViewpoint(btn.dataset.view);
+        });
+      });
+
+      document.getElementById('btn-sit-stand').addEventListener('click', () => {
+        triggerWelcomeGreetingOnce();
+        toggleSitStandCamera();
+      });
+
+      document.getElementById('btn-reset-view').addEventListener('click', () => {
+        isSeated = false;
+        setCameraViewpoint('entrance');
+        applyLanguage(currentLang);
+      });
+
+      document.getElementById('btn-lang-toggle').addEventListener('click', () => {
+        applyLanguage(currentLang === 'ar' ? 'en' : 'ar');
+      });
+
+      document.getElementById('btn-voice-toggle').addEventListener('click', () => {
+        voiceEnabled = !voiceEnabled;
+        if (!voiceEnabled && 'speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        } else if (voiceEnabled) {
+          speakTeacherText(
+            currentLang === 'ar'
+              ? 'تم تفعيل صوت المدرس عمر حسان عبره'
+              : 'Teacher Omar Hassan Abroh voice enabled',
+            true
+          );
+        }
+        applyLanguage(currentLang);
+      });
+
+      document.getElementById('btn-hud-collapse').addEventListener('click', () => {
+        hudHidden = !hudHidden;
+        const navFooter = document.getElementById('nav-footer');
+        if (navFooter) navFooter.classList.toggle('hidden', hudHidden);
+        applyLanguage(currentLang);
+      });
+
+      const chatDrawer = document.getElementById('ai-chat-drawer');
+      document.getElementById('btn-ai-chat').addEventListener('click', () => {
+        triggerWelcomeGreetingOnce();
+        chatDrawer.classList.toggle('hidden');
+        if (!chatDrawer.classList.contains('hidden') && chatMessagesEl.childElementCount === 0) {
+          const dict = I18N[currentLang];
+          appendChatBubble(
+            currentLang === 'ar' ? 'المدرس عمر حسان عبره' : 'Teacher Omar Hassan Abroh',
+            dict.welcomeChat,
+            true
+          );
+          speakTeacherText(dict.welcomeChat, false);
+        }
+      });
+
+      document.getElementById('btn-close-chat').addEventListener('click', () => {
+        chatDrawer.classList.add('hidden');
+      });
+
+      document.getElementById('btn-speak-last').addEventListener('click', () => {
+        if (lastAssistantReply) {
+          speakTeacherText(lastAssistantReply, true);
+        } else {
+          speakTeacherText(I18N[currentLang].welcomeSpoken, true);
+        }
+      });
+
+      document.querySelectorAll('.quick-q').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const promptText = btn.dataset.prompt || '';
+          if (promptText) askPollinationsTeacher(promptText);
+        });
+      });
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const inputEl = document.getElementById('chat-input');
+        if (!inputEl) return;
+        const val = inputEl.value.trim();
+        if (!val) return;
+        inputEl.value = '';
+        askPollinationsTeacher(val);
+      });
+
+      function handleResize() {
+        const w = container.clientWidth || window.innerWidth;
+        const h = Math.max(1, container.clientHeight || window.innerHeight);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      }
+
+      window.addEventListener('resize', handleResize);
+
+      let lastTime = performance.now();
+      let proximityTimer = 0;
+      const euler = new THREE.Euler(0, 0, 0, 'YXZ');
+      const forwardVec = new THREE.Vector3();
+      const rightVec = new THREE.Vector3();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+
+        const currentNow = typeof now === 'number' ? now : performance.now();
+        const dt = Math.min(0.05, (currentNow - lastTime) / 1000);
+        lastTime = currentNow;
+
+        bladesPivot.rotation.y += dt * 4.6;
+
+        if (playerState.targetPos) {
+          playerState.pos.x += (playerState.targetPos.x - playerState.pos.x) * Math.min(1, dt * 6.5);
+          playerState.pos.z += (playerState.targetPos.z - playerState.pos.z) * Math.min(1, dt * 6.5);
+          if (playerState.targetYaw !== null) {
+            playerState.yaw += (playerState.targetYaw - playerState.yaw) * Math.min(1, dt * 6.5);
+          }
+          if (playerState.targetPitch !== null) {
+            playerState.pitch += (playerState.targetPitch - playerState.pitch) * Math.min(1, dt * 6.5);
+          }
+          if (
+            Math.hypot(playerState.pos.x - playerState.targetPos.x, playerState.pos.z - playerState.targetPos.z) < 0.02
+          ) {
+            playerState.pos.x = playerState.targetPos.x;
+            playerState.pos.z = playerState.targetPos.z;
+            playerState.targetPos = null;
+          }
+        }
+
+        // Look controls (Up, Down, Turn Left, Turn Right) ALWAYS active even when seated
+        const turnSpeed = 1.65;
+        const lookSpeed = 1.25;
+        if (activeInputs.turnleft) playerState.yaw += turnSpeed * dt;
+        if (activeInputs.turnright) playerState.yaw -= turnSpeed * dt;
+        if (activeInputs.lookup) playerState.pitch += lookSpeed * dt;
+        if (activeInputs.lookdown) playerState.pitch -= lookSpeed * dt;
+        playerState.pitch = Math.max(-1.25, Math.min(1.25, playerState.pitch));
+
+        // Horizontal movement (Forward, Backward, Left, Right) ONLY active when standing (!isSeated)
+        if (!isSeated) {
+          const moveSpeed = 3.1;
+          forwardVec.set(-Math.sin(playerState.yaw), 0, -Math.cos(playerState.yaw)).normalize();
+          rightVec.set(Math.cos(playerState.yaw), 0, -Math.sin(playerState.yaw)).normalize();
+
+          let moveForward = 0;
+          let moveRight = 0;
+          if (activeInputs.forward) moveForward += 1;
+          if (activeInputs.backward) moveForward -= 1;
+          if (activeInputs.right) moveRight += 1;
+          if (activeInputs.left) moveRight -= 1;
+
+          if (moveForward !== 0 || moveRight !== 0) {
+            const step = moveSpeed * dt;
+            playerState.pos.x += forwardVec.x * moveForward * step + rightVec.x * moveRight * step;
+            playerState.pos.z += forwardVec.z * moveForward * step + rightVec.z * moveRight * step;
+            clampPlayerPosition();
+          }
+        }
+
+        const targetEyeY = getTargetEyeHeight();
+        playerState.pos.y += (targetEyeY - playerState.pos.y) * Math.min(1, dt * 7.5);
+
+        proximityTimer += dt;
+        if (proximityTimer > 0.25) {
+          proximityTimer = 0;
+          updateSeatProximityBanner();
+        }
+
+        camera.position.copy(playerState.pos);
+        euler.set(playerState.pitch, playerState.yaw, 0, 'YXZ');
+        camera.quaternion.setFromEuler(euler);
+
+        renderer.render(scene, camera);
+      }
+
+      function startApp() {
+        try {
+          applyLanguage('ar');
+          clampPlayerPosition();
+          playerState.pos.y = getTargetEyeHeight();
+          handleResize();
+          lastTime = performance.now();
+          animate(lastTime);
+          setTimeout(() => {
+            if (!welcomeSpokenOnce && voiceEnabled && 'speechSynthesis' in window) {
+              welcomeSpokenOnce = true;
+              speakTeacherText(I18N[currentLang].welcomeSpoken, false);
+            }
+          }, 450);
+        } catch (err) {
+          console.error('3D Classroom initialization error:', err);
+        }
+      }
+
+      if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        startApp();
+      } else {
+        window.addEventListener('DOMContentLoaded', startApp);
+      }
+    })();
+  </script>
+</body>
+</html>
