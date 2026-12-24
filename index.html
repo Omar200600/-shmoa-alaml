@@ -300,6 +300,8 @@
       let voiceEnabled = true;
       let lastAssistantReply = '';
       let isAssistantSpeaking = false;
+      let speechStarted = false;
+      let speechStartAt = 0;
       let speechQueue = [];
       let lastSpokenSignature = '';
       let lastSpokenAt = 0;
@@ -332,24 +334,27 @@
       function stopSpeechCompletely() {
         speechQueue = [];
         isAssistantSpeaking = false;
+        speechStarted = false;
         if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       }
 
       function playNextSpeechChunk() {
         if (!speechQueue.length) {
           isAssistantSpeaking = false;
+          speechStarted = false;
           return;
         }
         const chunk = speechQueue.shift();
         if (!('speechSynthesis' in window)) {
           isAssistantSpeaking = false;
+          speechStarted = false;
           return;
         }
         const utter = new SpeechSynthesisUtterance(chunk);
         const isAr = /[؀-ۿ]/.test(chunk);
         utter.lang = isAr ? 'ar-SA' : 'en-US';
-        utter.rate = 0.98;
-        utter.pitch = 1.06;
+        utter.rate = 0.94;
+        utter.pitch = 1.04;
 
         const voices = window.speechSynthesis.getVoices() || [];
         const femaleVoice = voices.find((v) =>
@@ -358,16 +363,37 @@
         );
         if (femaleVoice) utter.voice = femaleVoice;
 
-        isAssistantSpeaking = true;
         let done = false;
+        let fallbackStartTimer = null;
+        let endTimer = null;
+
+        const beginVisualSpeech = () => {
+          if (speechStarted) return;
+          speechStarted = true;
+          speechStartAt = performance.now();
+          isAssistantSpeaking = true;
+        };
+
         const finish = () => {
           if (done) return;
           done = true;
+          clearTimeout(fallbackStartTimer);
+          clearTimeout(endTimer);
           playNextSpeechChunk();
+        };
+
+        utter.onstart = () => {
+          clearTimeout(fallbackStartTimer);
+          beginVisualSpeech();
+        };
+        utter.onboundary = () => {
+          beginVisualSpeech();
         };
         utter.onend = finish;
         utter.onerror = finish;
-        setTimeout(finish, Math.max(2500, chunk.length * 110) + 2500);
+
+        fallbackStartTimer = setTimeout(beginVisualSpeech, 450);
+        endTimer = setTimeout(finish, Math.max(3200, chunk.length * 135) + 2500);
         window.speechSynthesis.speak(utter);
       }
 
@@ -728,17 +754,14 @@
         m.position.set(x, y, z); scene.add(m);
       }
 
-      // الجدار الأمامي (السبورة) والأيسر
       addWall(0, ROOM_H / 2, -4.8, 7.84, ROOM_H, WALL_THICK);
       addWall(-3.8, ROOM_H / 2, -1.075, WALL_THICK, ROOM_H, 7.6);
-      // الجدار الأيمن (مع فتحات للنوافذ المقوسة)
       const winBottomY = 0.98, winTopY = 2.86, winH = winTopY - winBottomY, winMidY = (winBottomY + winTopY) / 2, upperWallH = ROOM_H - winTopY;
       addWall(3.8, winBottomY / 2, -1.075, WALL_THICK, winBottomY, 7.55);
       addWall(3.8, winTopY + upperWallH / 2, -1.075, WALL_THICK, upperWallH, 7.55);
       addWall(3.8, winMidY, -4.1625, WALL_THICK, winH, 1.375);
       addWall(3.8, winMidY, -1.0, WALL_THICK, winH, 1.25);
       addWall(3.8, winMidY, 2.0875, WALL_THICK, winH, 1.225);
-      // منتصف الجدار الخلفي المقوس لحمل الجدول الدراسي
       addWall(0, ROOM_H / 2, 5.15, 3.44, ROOM_H, WALL_THICK);
 
       function createLunarArchedWindow(wSpan, hSpan, bottomY, barsOffsetZ = 0.03) {
@@ -796,7 +819,6 @@
         return wg;
       }
 
-      // جناحا الجدار الخلفي شبه المقوس مع نافذتين وقوسين قمريتين
       function buildAngledWindowWall(p1, p2) {
         const dx = p2.x - p1.x, dz = p2.z - p1.z;
         const segLen = Math.hypot(dx, dz);
@@ -823,7 +845,6 @@
       buildAngledWindowWall({ x: -3.8, z: 2.65 }, { x: -1.65, z: 5.15 });
       buildAngledWindowWall({ x: 1.65, z: 5.15 }, { x: 3.8, z: 2.65 });
 
-      // نافذتا الجدار الأيمن المقوستان
       [-2.55, 0.55].forEach((wz) => {
         const rightWin = createLunarArchedWindow(1.85, winH, winBottomY, 0.03);
         rightWin.rotation.y = -Math.PI / 2;
@@ -831,7 +852,6 @@
         scene.add(rightWin);
       });
 
-      // لوحة الجدول الدراسي في منتصف الجدار المقوس
       const posterGroup = new THREE.Group();
       posterGroup.add(new THREE.Mesh(new THREE.BoxGeometry(1.78, 1.44, 0.045), new THREE.MeshStandardMaterial({ color: '#475569', roughness: 0.6 })));
       const posterFace = new THREE.Mesh(new THREE.PlaneGeometry(1.70, 1.36), new THREE.MeshStandardMaterial({ map: createSchedulePosterTexture(), roughness: 0.55 }));
@@ -840,7 +860,6 @@
       posterGroup.position.set(0, 2.48, 5.01);
       scene.add(posterGroup);
 
-      // باب المدخل المعدني في أقصى يسار جدار السبورة
       const metalDoorMat = new THREE.MeshStandardMaterial({ color: '#6b7785', roughness: 0.48, metalness: 0.55 });
       const doorFrame = new THREE.Mesh(new THREE.BoxGeometry(1.12, 2.26, 0.08), trimMat);
       doorFrame.position.set(-3.05, 1.13, -4.66);
@@ -850,7 +869,6 @@
       doorHandle.position.set(-2.66, 1.05, -4.59);
       scene.add(doorFrame, metalDoorLeaf, doorHandle);
 
-      // السبورة
       const boardGroup = new THREE.Group();
       boardGroup.add(new THREE.Mesh(new THREE.BoxGeometry(2.53, 1.60, 0.04), new THREE.MeshStandardMaterial({ color: '#94a3b8' })));
       const boardFace = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.52), new THREE.MeshStandardMaterial({ map: createBoardTexture() }));
@@ -859,7 +877,6 @@
       boardGroup.position.set(1.35, 1.85, -4.67);
       scene.add(boardGroup);
 
-      // المساعدة الافتراضية
       const assistantGroup = new THREE.Group();
       assistantGroup.position.set(-0.45, 0, -4.35);
       scene.add(assistantGroup);
@@ -907,7 +924,6 @@
       };
       imgLoader.src = SPRITE_URL;
 
-      // المروحة السقفية
       const bladesPivot = new THREE.Group();
       bladesPivot.position.set(0, ROOM_H - 0.62, 0.1);
       for (let i = 0; i < 3; i++) {
@@ -919,7 +935,6 @@
       }
       scene.add(bladesPivot);
 
-      // الأدراج والمقاعد الخشبية/المعدنية المتصلة كما في الكود القديم والصور
       const deskMetalMat = new THREE.MeshStandardMaterial({ color: '#9e8286', roughness: 0.55, metalness: 0.45 });
       const benchWoodMat = new THREE.MeshStandardMaterial({ color: '#b58963', roughness: 0.68, metalness: 0.05 });
       const deskTopMats = [
@@ -1123,17 +1138,20 @@
 
         bladesPivot.rotation.y += dt * 4.6;
 
-        if (isAssistantSpeaking) {
-          if (now - lastFrameSwitch > 320) {
+        if (isAssistantSpeaking && speechStarted) {
+          const elapsed = (now - speechStartAt) / 1000;
+          if (now - lastFrameSwitch > 520) {
             lastFrameSwitch = now;
-            speakFrameIdx = (speakFrameIdx % (SPRITE_FRAMES - 1)) + 1;
+            const cycle = [1, 2, 0, 3, 4, 2, 5, 0];
+            speakFrameIdx = cycle[Math.floor(elapsed * 1.9) % cycle.length];
             setSpriteFrame(speakFrameIdx);
           }
-          assistantCutout.position.y = 0.92 + Math.sin(animClock * 7.5) * 0.015;
-          assistantCutout.rotation.z = Math.sin(animClock * 5.2) * 0.025;
+          const talkWave = Math.sin(elapsed * 3.1);
+          assistantCutout.position.y = 0.92 + talkWave * 0.008;
+          assistantCutout.rotation.z = Math.sin(elapsed * 1.9) * 0.012;
         } else {
           setSpriteFrame(0);
-          assistantCutout.position.y = 0.92 + Math.sin(animClock * 1.8) * 0.006;
+          assistantCutout.position.y = 0.92 + Math.sin(animClock * 1.4) * 0.004;
           assistantCutout.rotation.z = 0;
         }
 
